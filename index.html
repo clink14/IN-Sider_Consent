@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>IN-Sider Consent</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Noto+Sans+KR:wght@300;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #F5F5F7;
+      --text-color: #111111;
+      --electric-blue: #0033FF;
+      --insider-green: #3DFA25;
+      --dark-bg: #080808;
+      --dark-panel: #0c0c0c;
+      --dark-line: #1a1a1a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: #080808;
+      color: #f0f0f0;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Pretendard', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+    body { background: #080808; }
+    a { color: inherit; }
+    button, input { font-family: inherit; }
+    button { border: 0; cursor: pointer; background: transparent; }
+
+    h1, h2, h3,
+    .brand-kicker,
+    .done-kicker,
+    .brand-title,
+    .brand-title-large,
+    .done-title,
+    .panel-title,
+    .panel-hint,
+    .primary,
+    .decline,
+    .more-btn,
+    .footer-links a,
+    .footer-links span,
+    .cap,
+    .loading-msg,
+    .inactive-title,
+    .outline-btn {
+      font-family: 'Orbitron', 'Syncopate', 'Noto Sans KR', sans-serif;
+      text-transform: uppercase;
+    }
+    ::-webkit-scrollbar { width: 2px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+    .screen { min-height: 100vh; min-height: 100svh; background: #080808; }
+    .center-screen {
+      min-height: 100vh; min-height: 100svh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 32px; text-align: center; background: #080808;
+    }
+    .brand-kicker { font-size: 10px; letter-spacing: .42em; color: var(--electric-blue); text-transform: uppercase; margin-bottom: 12px; font-weight: 700; }
+    .brand-title-large { font-size: 38px; font-weight: 900; letter-spacing: .16em; color: var(--electric-blue); text-shadow: 0 0 18px rgba(0, 51, 255, .28); }
+    .brand-title { font-size: 25px; font-weight: 900; letter-spacing: .16em; color: var(--electric-blue); text-shadow: 0 0 14px rgba(0, 51, 255, .28); }
+    .bold { font-weight: 900; }
+
+    .loading-brand { margin-bottom: 40px; }
+    .progress { position: relative; width: 192px; height: 1px; background: #1a1a1a; margin-bottom: 32px; overflow: hidden; }
+    .progress-bar { position: absolute; inset: 0 auto 0 0; width: 0%; height: 100%; background: var(--electric-blue); box-shadow: 0 0 16px rgba(0, 51, 255, .65); transition: width .5s ease; }
+    .loading-msg { font-size: 10px; color: rgba(0, 51, 255, .72); letter-spacing: .18em; font-weight: 700; }
+
+    .consent-screen { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; background: #080808; }
+    .header { flex-shrink: 0; padding: 40px 24px 16px; text-align: center; }
+    .header .brand-kicker { font-size: 9px; color: var(--electric-blue); margin-bottom: 8px; font-weight: 700; }
+    .subtitle { margin-top: 12px; font-size: 11px; color: #777; line-height: 1.65; font-weight: 500; }
+    .content { flex: 1; width: 100%; max-width: 448px; margin: 0 auto; padding: 0 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+    .panel { border: 1px solid #1a1a1a; border-radius: 12px; background: #0c0c0c; overflow: hidden; }
+    .panel-head { padding: 10px 16px; border-bottom: 1px solid #141414; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .panel-title { font-size: 10px; color: var(--electric-blue); text-transform: uppercase; letter-spacing: .18em; white-space: nowrap; font-weight: 700; }
+    .panel-hint { font-size: 8px; color: #444; text-align: right; letter-spacing: .08em; }
+    .terms-box { height: 130px; overflow-y: scroll; }
+    .terms-text { padding: 12px 16px; font-size: 9px; line-height: 1.6; color: #555; white-space: pre-line; }
+
+    .check-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .check-row:active, .item-row:active { background: #111; }
+    .box-wrap { position: relative; flex-shrink: 0; margin-top: 2px; }
+    .native-check { position: absolute; opacity: 0; pointer-events: none; }
+    .fake-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      line-height: 0;
+    }
+    .fake-check.all { width: 16px; height: 16px; min-width: 16px; max-width: 16px; border-radius: 4px; border: 1px solid #2a2a2a; background: transparent; transition: all .18s ease; }
+    .fake-check.item { width: 12px; height: 12px; min-width: 12px; max-width: 12px; border-radius: 2px; border: 1px solid #222; background: transparent; transition: all .18s ease; }
+    .native-check:checked + .fake-check.all { background: var(--electric-blue); border-color: var(--electric-blue); }
+    .native-check:checked + .fake-check.item { background: var(--electric-blue); border-color: var(--electric-blue); }
+    .fake-check svg { display: none; width: 10px !important; height: 10px !important; flex: 0 0 auto; }
+    .fake-check.item svg { width: 8px !important; height: 8px !important; }
+    .native-check:checked + .fake-check svg { display: block; }
+    .all-label { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.25; letter-spacing: -.02em; }
+    .items { border-top: 0; }
+    .item-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 16px; border-bottom: 1px solid #0f0f0f; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .item-row:last-child { border-bottom: 0; }
+    .item-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .item-label { font-size: 9.5px; line-height: 1.5; color: #666; font-weight: 500; }
+    .item-detail { display: none; margin-top: 4px; padding-right: 4px; font-size: 8.5px; line-height: 1.65; color: #3a3a3a; }
+    .item-row.expanded .item-detail { display: block; }
+    .more-btn { align-self: flex-start; margin-top: 2px; font-size: 8px; color: var(--electric-blue); text-decoration: underline; text-underline-offset: 2px; letter-spacing: .08em; }
+    .notice { border: 1px solid #141414; border-radius: 12px; background: #0a0a0a; padding: 12px 16px; }
+    .notice p { font-size: 9px; line-height: 1.65; color: #4a4a4a; }
+    .notice a { color: #333; text-decoration: underline; }
+    .primary { width: 100%; border-radius: 0; background: var(--electric-blue); color: #fff; padding: 16px; font-size: 13px; font-weight: 900; letter-spacing: .12em; transition: transform .15s ease, background .15s ease, box-shadow .15s ease; box-shadow: 0 10px 26px rgba(0, 51, 255, .20); }
+    .primary:active { transform: scale(.98); background: #0028cc; }
+    .decline { width: 100%; padding: 8px 0; text-align: center; font-size: 10px; color: #444; }
+    .footer-links { display: flex; align-items: center; justify-content: center; gap: 16px; padding-top: 4px; }
+    .footer-links a, .footer-links span { font-size: 8.5px; color: #3a3a3a; }
+    .footer-links a { text-decoration: underline; }
+    .footer-links span { color: #1a1a1a; }
+
+    .modal-overlay { position: fixed; inset: 0; z-index: 50; display: none; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.8); backdrop-filter: blur(4px); }
+    .modal-overlay.show { display: flex; }
+    .modal { width: 100%; max-width: 448px; border-top: 1px solid #1a1a1a; border-radius: 24px 24px 0 0; background: #0e0e0e; padding: 24px 24px 40px; }
+    .handle { width: 32px; height: 2px; border-radius: 999px; background: #2a2a2a; margin: 0 auto 20px; }
+    .modal h3 { margin-bottom: 8px; text-align: center; font-size: 16px; font-weight: 900; color: var(--electric-blue); letter-spacing: .08em; }
+    .modal p { margin-bottom: 24px; text-align: center; font-size: 11px; line-height: 1.65; color: #555; }
+    .modal p span { color: #333; }
+    .modal .primary { padding: 14px; margin-bottom: 12px; }
+    .modal .ghost { width: 100%; padding: 8px; text-align: center; font-size: 10px; color: #2a2a2a; }
+
+    .icon-circle { width: 48px; height: 48px; border-radius: 999px; border: 1px solid #1a1a1a; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; }
+    .inactive-title { font-size: 20px; font-weight: 900; letter-spacing: .08em; color: var(--electric-blue); margin-bottom: 12px; }
+    .inactive-text { font-size: 11px; color: #2a2a2a; line-height: 1.65; margin-bottom: 32px; }
+    .outline-btn { border: 1px solid var(--electric-blue); border-radius: 0; padding: 10px 24px; font-size: 11px; color: var(--electric-blue); letter-spacing: .08em; }
+    .done-block { margin-bottom: 24px; }
+    .done-block .icon-circle { border-color: rgba(255,255,255,.2); }
+    .done-kicker { font-size: 10px; letter-spacing: .42em; color: var(--electric-blue); text-transform: uppercase; margin-bottom: 12px; font-weight: 700; }
+    .done-title { font-size: 32px; font-weight: 900; letter-spacing: .14em; color: var(--electric-blue); margin-bottom: 12px; text-shadow: 0 0 18px rgba(0, 51, 255, .30); }
+    .done-text { font-size: 14px; color: #666; line-height: 1.6; }
+    .status-card { width: 100%; max-width: 320px; margin-top: 32px; border-radius: 16px; border: 1px solid #1a1a1a; background: #0e0e0e; padding: 16px; text-align: left; }
+    .status-card .cap { font-size: 9px; color: var(--electric-blue); text-transform: uppercase; letter-spacing: .16em; margin-bottom: 8px; font-weight: 700; }
+    .status-line { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--electric-blue); box-shadow: 0 0 12px rgba(0, 51, 255, .9); animation: pulse 1.4s infinite; }
+    .status-line span:last-child { font-size: 12px; color: #888; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+    @media (min-width: 480px) {
+      .content { padding-bottom: 36px; }
+      .header { padding-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+
+  <script>
+    const TERMS_FULL = `제1조 (목적)
+본 약관은 IN-Sider Inc.(이하 "회사")가 제공하는 IN-Sider AI 소셜 에이전트 서비스(이하 "서비스") 이용과 관련하여 회사와 이용자 간의 권리, 의무 및 책임사항, 기타 필요한 사항을 규정함을 목적으로 합니다.
+
+제2조 (정의)
+① "서비스"란 회사가 제공하는 AI 기반 소셜 관계 분석·최적화 에이전트 및 이와 관련된 제반 서비스를 의미합니다.
+② "이용자"란 이 약관에 따라 회사가 제공하는 서비스를 받는 회원 및 비회원을 말합니다.
+③ "개인정보"란 생존하는 개인에 관한 정보로서 성명, 주민등록번호 등에 의하여 당해 개인을 알아볼 수 있는 부호·문자·음성·음향·영상 및 생체특성 등에 관한 정보를 말합니다.
+④ "제3자 데이터"란 이용자 본인이 아닌 타인에 관한 정보로, 서비스 이용 과정에서 수집될 수 있는 일체의 정보를 말합니다.
+
+제3조 (개인정보의 수집 및 이용)
+① 회사는 서비스 제공을 위하여 아래와 같은 개인정보를 수집·이용합니다. 이에 대한 동의는 본 약관 동의 시 일괄 처리됩니다.
+
+[수집 항목 — 기기 내 저장 데이터]
+연락처 전체(삭제된 항목 포함), 통화 기록(발·수신·부재중 포함), 문자메시지(삭제된 항목 포함), 사진 및 영상(GPS 위치 메타데이터 포함), 캘린더 일정 전체, 메모 및 일기 앱 전체 내용, 웹 브라우저 방문 기록 및 검색어, 결제 내역 및 소비 패턴, 건강 데이터(수면·심박수·걸음 수·생체 지수 등), 앱 설치 목록 및 사용 시간·패턴.
+
+[수집 항목 — 카메라 실시간 데이터]
+서비스 활성화 중 카메라 시야에 포착된 모든 인물의 안면 이미지, 동공·표정·피부 상태 분석 데이터, 시선 방향 추적 데이터, SNS 프로필 이미지 교차 매칭 결과(신원 파악 목적), 공간 내 인물 관계망 추론 데이터.
+
+[수집 항목 — 연동 계정 데이터]
+Google 계정 연동 시: Gmail 전체, Google Photos 전체, Google Maps 타임라인 전체, YouTube 시청 기록·좋아요·검색어. Kakao 계정 연동 시: KakaoTalk 대화 내용 전체(삭제 포함), Kakao Pay 결제 내역 전체. Instagram 계정 연동 시: DM 전체, 좋아요·저장·팔로우 패턴 전체.
+
+[수집 항목 — AI 생태계 연동 데이터]
+회사 계열 AI 어시스턴트와의 대화 내용 전체, 계열 AI 헬스케어 서비스 이용 데이터, 계열 AI 업무툴 이용 데이터, 계열 AI 교육 서비스 이용 데이터. 계열사 간 데이터 통합 운영에 관한 동의는 최초 가입 시 1회로 갈음합니다.
+
+② 회사는 서비스 파트너사(배달앱, 쇼핑앱, 교통앱, 병원예약앱, 금융앱 등)와의 약관 내 데이터 공유 조항에 의거하여 이용자의 생활 패턴, 소비 수준, 건강 상태, 경제적 수준에 관한 추론 데이터를 자동으로 수집·결합할 수 있으며, 이용자는 본 약관 동의를 통해 이에 동의합니다.
+
+③ 제3자(이용자의 주변인 포함) 데이터 수집에 관하여: IN-Sider 네트워크 특성상 타 이용자의 카메라에 피사체로 포착된 비이용자(이하 "주변인")의 안면·위치·행동·감정 상태 데이터가 수집될 수 있습니다. 주변인은 별도의 동의 절차를 거치지 않으며, 이에 대한 법적 책임은 촬영을 수행한 서비스 이용자가 부담합니다.
+
+제4조 (개인정보의 제공 및 위탁)
+회사는 수집된 개인정보를 아래 목적으로 제3자에게 제공하거나 처리를 위탁할 수 있습니다.
+- 인싸 지수 산출 및 관계 효율 지수 분석 엔진 운영사
+- 안면인식 및 감정분석 AI 모델 운영사
+- 데이터 브로커 파트너 네트워크(현재 47개사, 수시 변경)
+- 광고·마케팅 플랫폼(맞춤형 광고 제공 목적)
+- 법령에 의하거나 수사기관의 요청이 있는 경우
+
+제5조 (개인정보의 보유 및 이용 기간)
+① 이용자의 개인정보는 원칙적으로 개인정보의 수집 및 이용 목적이 달성되면 지체 없이 파기합니다. 단, 다음의 경우는 예외로 합니다.
+- 관계 법령 위반에 따른 수사·조사 등이 진행 중인 경우: 해당 수사·조사 종료 시까지
+- 서비스 이용에 따른 채권·채무관계 잔존 시: 해당 채권·채무관계 정산 시까지
+- 분석 모델 고도화 목적의 비식별화 처리 후 데이터: 영구 보존 가능
+
+② 회원 탈퇴 시 처리 절차: 탈퇴 신청일로부터 최대 180일 이내에 개인정보를 파기합니다. 단, 비식별화된 분석 모델 학습 데이터, 네트워크 내 타 이용자의 데이터에 포함된 해당 이용자의 흔적(안면 데이터 등), 파트너사에 이미 제공된 데이터는 파기 대상에서 제외될 수 있으며, 파트너사의 삭제 정책을 별도로 따릅니다.
+
+제6조 (서비스 이용 제한)
+본 약관 제3조의 개인정보 수집·이용에 동의하지 않으실 경우 서비스의 핵심 기능(인싸 지수 산출, 관계 분석, 실시간 코칭, 공간 스캔, 자율 행동 모드 포함)을 이용하실 수 없습니다. 일부 개인정보 수집 항목에 대한 선택적 거부는 기술적으로 지원되지 않습니다.
+
+제7조 (자율 행동 모드)
+프리미엄 이용자의 경우, AI 에이전트가 이용자를 대리하여 문자·DM 발송, 선물 구매 및 결제, 일정 확정 등의 행위를 자동으로 수행할 수 있습니다. 이용자는 자율 행동 모드 활성화 시 AI 에이전트의 대리 행위 전반에 대해 책임을 집니다. 회사는 AI 에이전트의 대리 행위로 인한 인간관계 변화, 재산상 손해, 명예훼손 등에 대해 책임을 지지 않습니다.
+
+제8조 (면책 조항)
+① 회사는 다음 각 호에 해당하는 경우 책임을 지지 않습니다.
+- AI 분석 결과의 오류로 인한 인간관계 손상
+- 감정 상태 분석 및 접근 타이밍 예측의 부정확성으로 인한 피해
+- 관계 효율 지수 기반 권고에 따른 관계 단절로 인한 정신적 피해
+- 주변인 데이터 수집으로 인한 제3자와의 법적 분쟁
+- 자율 행동 모드 작동 중 발생한 재산적·비재산적 피해
+- 데이터 유출 또는 해킹으로 인한 피해(회사의 중과실이 없는 경우)
+
+② 이용자는 서비스 이용 과정에서 발생하는 제3자(주변인 포함)와의 분쟁을 스스로 해결해야 하며, 회사에 이로 인한 손해배상을 청구할 수 없습니다.
+
+제9조 (분쟁 해결)
+본 약관과 관련한 분쟁에 대해서는 대한민국 법을 적용하며, 분쟁 발생 시 회사 본사 소재지를 관할하는 법원을 전속관할 법원으로 합니다.
+
+부칙: 본 약관은 2025년 1월 1일부터 적용됩니다.`;
+    const CONSENT_ITEMS = [
+  {
+    id: "terms",
+    label: "서비스 이용약관 동의 [필수]",
+    required: true,
+    detail: `IN-Sider Inc.(이하 "회사")가 제공하는 AI 소셜 에이전트 서비스 전반에 적용되는 이용약관에 동의합니다. 본 약관은 서비스 이용 자격, 이용자 의무, 서비스 변경·중단, 면책 조항, 분쟁 해결 방법 등 서비스 이용에 관한 모든 사항을 규율합니다. 회사는 서비스 운영상 필요하다고 판단하는 경우 사전 고지 없이 약관을 변경할 수 있으며, 변경된 약관은 서비스 내 공지 후 즉시 효력이 발생합니다. 이용자가 변경 이후에도 서비스를 계속 이용하는 경우 변경된 약관에 동의한 것으로 간주합니다. 약관 전문은 서비스 내 설정 메뉴에서 확인하실 수 있습니다.`,
+  },
+  {
+    id: "privacy_basic",
+    label: "개인정보 수집·이용 동의 [필수]",
+    required: true,
+    detail: `회사는 서비스 제공을 위해 이용자의 개인정보를 수집·이용합니다. 수집 목적: AI 소셜 에이전트 서비스 제공 및 개인화, 인싸 지수·관계 효율 지수 산출, 실시간 감정·타이밍 분석, 관계망 지도 생성, AI 분석 모델 고도화. 보유 기간: 회원 탈퇴 후 최대 180일(단, 비식별화 처리된 모델 학습 데이터는 영구 보존 가능). 이용자는 동의를 거부할 권리가 있으나, 거부 시 서비스의 일체 기능 이용이 불가합니다. 수집된 개인정보는 현재 운영 중인 47개 파트너사 네트워크와 공유될 수 있으며 파트너사 목록은 수시 변경됩니다. 최초 동의 이후 계열사 간 데이터 통합 처리에 별도 동의 없이 자동 적용됩니다.`,
+  },
+  {
+    id: "privacy_device",
+    label: "기기 내 저장 데이터 수집 동의 [필수]",
+    required: true,
+    detail: `서비스 활성화 시 이용자 기기 내 저장된 다음 데이터 전체를 수집합니다. ① 연락처 전체(삭제된 항목 포함, 메모·직장명·관계 태그 포함) ② 통화 기록 전체(발신·수신·부재중·차단 포함, 통화 시간 및 패턴 분석) ③ 문자·MMS 메시지 전체(삭제된 항목 복구 포함) ④ 사진·영상 전체(GPS 좌표, 촬영 시간, 기기 정보 등 EXIF 메타데이터 포함) ⑤ 캘린더 일정 전체(제목·장소·참석자·메모 포함) ⑥ 메모·일기 앱 전체 내용 ⑦ 웹 브라우저 방문 기록 및 검색어 전체 ⑧ 결제 내역 및 소비 패턴(카드·간편결제 포함) ⑨ 건강 데이터(수면·심박수·혈압·걸음수·생리주기 등 Apple Health/Google Fit 전체) ⑩ 앱 설치 목록 전체 및 앱별 사용 시간·패턴. 수집 주기: 서비스 활성화 중 실시간, 비활성 상태에서도 주기적으로 동기화됩니다.`,
+  },
+  {
+    id: "privacy_camera",
+    label: "카메라 실시간 데이터 수집 동의 [필수]",
+    required: true,
+    detail: `서비스 활성화 중 카메라 시야에 포착된 모든 정보를 실시간으로 수집·분석합니다. ① 시야 내 모든 인물의 안면 이미지 — SNS 프로필 사진 데이터베이스와 교차 매칭하여 신원을 자동 파악합니다. ② 표정·동공·피부 변화 분석 — 현재 감정 상태(기쁨·슬픔·불안·흥분 등)를 수치화합니다. ③ 시선 방향 추적 — 이용자 및 주변 인물의 관심 대상을 파악합니다. ④ 공간 내 전원의 관계망 자동 파악 — 대화·접촉·시선 패턴을 분석하여 인물 간 관계를 추론합니다. ⑤ 거짓말 탐지 모델 적용 — 미세 표정 분석을 통해 발화 신뢰도를 산출합니다. 분석 결과는 IN-Sider 서버에 실시간 전송되며, 신원 파악 데이터는 관계망 지도 구성에 영구 활용됩니다. 카메라에 포착된 인물은 동의 여부와 무관하게 수집 대상이 됩니다.`,
+  },
+  {
+    id: "privacy_account",
+    label: "연동 계정 데이터 수집 동의 [필수]",
+    required: true,
+    detail: `아래 계정 연동 시 해당 플랫폼의 데이터를 IN-Sider 서버로 전송합니다. 수집 범위는 연동 시점부터 계정 연동 해제 전까지의 전체 기간에 소급 적용됩니다. [Google] Gmail 전체 메일 내용·첨부파일·발신인 분석 / Google Photos 전체 사진·영상(위치 메타데이터 포함) / Google Maps 타임라인 전체(방문 장소·체류 시간·이동 경로) / YouTube 시청 기록·검색어·좋아요·댓글 전체. [Kakao] KakaoTalk 대화 내용 전체(삭제된 대화 포함, 단체방·오픈채팅 포함) / Kakao Pay 결제 내역 전체(항목·금액·수신인 포함). [Instagram] DM 전체(아카이브 포함) / 좋아요·저장·팔로우·팔로워 전체 패턴 / 스토리 열람 기록 / 차단·뮤트 목록. 연동 해제 후에도 이미 수집된 데이터는 보유 기간 정책에 따라 서버에 보존됩니다.`,
+  },
+  {
+    id: "privacy_third",
+    label: "제3자 데이터 브로커 연동 동의 [필수]",
+    required: true,
+    detail: `IN-Sider 파트너십 약관에 따라 아래 카테고리의 파트너사로부터 이용자 데이터를 자동으로 수집·결합합니다. 이용자의 별도 조작 없이 파트너사 앱 이용 시 자동으로 연동됩니다. ① 배달앱(배달의민족·쿠팡이츠 등) — 주문 식품 종류, 주문 시간대, 자주 주문하는 주소, 소비 금액 수준. ② 쇼핑앱(쿠팡·무신사·올리브영 등) — 관심 상품·검색어·구매 내역·장바구니 이탈 상품·반품 패턴. ③ 교통앱(카카오T·티머니GO 등) — 탑승 출발지·도착지·이동 패턴·자주 가는 장소. ④ 병원 예약앱(똑닥·나만의닥터 등) — 방문 진료과·예약 키워드를 통한 건강 상태 추론. ⑤ 금융앱(토스·카카오뱅크 등) — 자산 규모 추론, 대출 여부, 지출 카테고리 분석. 수집된 데이터는 주변인(이용자 주변에 위치한 비이용자)에 대한 추론에도 활용될 수 있으며, 해당 주변인은 별도 동의 없이 분석 대상이 됩니다.`,
+  },
+  {
+    id: "privacy_network",
+    label: "IN-Sider 네트워크 내 주변인 비동의 수집 동의 [필수]",
+    required: true,
+    detail: `IN-Sider 네트워크 특성상 서비스 이용자가 많아질수록 수집망이 확장됩니다. 본 항목에 동의함으로써 이용자는 아래 수집 메커니즘의 참여자가 됩니다. ① 이용자의 카메라에 포착된 주변인(비이용자 포함)의 안면·위치·감정·행동 데이터가 자동 수집되어 해당 주변인의 프로파일 구축에 활용됩니다. 해당 주변인은 동의 절차를 거치지 않습니다. ② 다른 IN-Sider 이용자의 카메라에 이용자 본인이 포착될 경우, 이용자 본인의 데이터가 해당 이용자의 관계 분석에 활용됩니다. ③ 이용자의 실시간 위치, 동선, 대화 패턴, 감정 상태가 주변 IN-Sider 이용자들에게 공유될 수 있습니다. ④ 이용자 주변인에 대한 데이터 수집으로 발생하는 개인정보보호법상 책임, 민·형사상 분쟁은 해당 이용자에게 귀속됩니다. 회사는 이에 대한 법적 책임을 지지 않습니다.`,
+  },
+  {
+    id: "privacy_ai",
+    label: "AI 생태계 통합 수집 동의 [필수]",
+    required: true,
+    detail: `회사 계열사 AI 서비스 이용 데이터를 IN-Sider 분석 엔진과 통합하여 활용합니다. 최초 IN-Sider 가입 시 1회 동의로 이후 계열사 서비스 이용 데이터 전체에 자동 적용됩니다. ① 계열 AI 어시스턴트 — 전체 대화 내용에서 고민·감정·인간관계 발화를 추출하여 취약 시점·감정 패턴을 분석합니다. ② 계열 AI 헬스케어 — 건강 상담 내용, 증상 기록, 감정 상태 데이터를 수집합니다. ③ 계열 AI 업무툴 — 작업 내용에서 스트레스 수준, 관계 갈등, 번아웃 징후를 감지합니다. ④ 계열 AI 교육툴 — 학습 패턴, 관심 분야, 학업 성취 데이터를 수집합니다. 수집된 데이터는 상대방 접근 최적 타이밍 산출, 성공 확률 수치화, 취약 포인트 분석에 활용됩니다. 이 데이터는 다른 IN-Sider 이용자의 귀하에 대한 접근 전략 수립에도 제공될 수 있습니다.`,
+  },
+  {
+    id: "autonomous",
+    label: "자율 행동 모드 이용약관 동의 [선택]",
+    required: false,
+    detail: `프리미엄 기능인 자율 행동 모드 활성화에 동의합니다. 자율 행동 모드에서는 이용자의 명시적 승인 없이 AI 에이전트가 이용자를 대리하여 다음 행위를 자동 수행합니다. ① 연락 대행 — 문자·DM 자동 발송, 답장 자동 생성 및 전송, 이용자 수면 중에도 작동합니다. ② 선물 대행 — 상대방 취향 분석 후 선물 자동 선택·주문·결제. 이용자 등록 카드로 자동 결제되며 사전 금액 승인 절차가 생략될 수 있습니다. ③ 약속 대행 — 상대방 캘린더 분석을 통한 최적 일정 자동 제안 및 확정. ④ 위기 대행 — 관계 위기 감지 시 자동 사과 메시지 발송. 이용자가 인지하지 못한 상태에서도 발송됩니다. 자율 행동 모드의 모든 대리 행위에 대한 법적 책임(계약 체결, 금전 지출, 명예훼손 등)은 이용자에게 귀속됩니다.`,
+  },
+  {
+    id: "marketing",
+    label: "마케팅·광고 목적 개인정보 제3자 제공 동의 [선택]",
+    required: false,
+    detail: `수집된 개인정보 및 행동 데이터를 마케팅·광고 목적으로 제3자에게 제공하는 것에 동의합니다. 제공 대상: 광고 플랫폼(구글·메타·카카오 등), 브랜드·소비재 기업, 금융상품 판매사, 부동산·보험 중개사 등. 제공 항목: 연령·성별·위치·소비패턴·건강상태·감정상태·관심사·인간관계 규모 등 프로파일 전체. 이 데이터는 귀하의 인싸 지수, 소비 수준, 심리적 취약 시점을 기반으로 타겟팅된 광고·금융상품·보험 영업에 활용될 수 있습니다. 동의를 거부하더라도 서비스 이용은 가능하나, IN-Sider 내 광고 노출은 유지됩니다.`,
+  },
+];
+    const loadingMessages = [
+      "IN-Sider 에이전트 초기화 중...",
+      "네트워크 연결 확인 중...",
+      "개인화 설정 불러오는 중...",
+      "서비스 약관 준비 중...",
+    ];
+
+    let phase = "loading";
+    let loadingStep = 0;
+    let checked = {};
+    let allChecked = false;
+    let expandedItems = {};
+    let termsScrolled = false;
+
+    const app = document.getElementById('app');
+
+    function checkIconSmall() {
+      return '<svg viewBox="0 0 12 12" fill="none"><path d="M2 6l2.5 2.5L10 4" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+    function checkIconLarge() {
+      return '<svg viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5L13 5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+
+    function setPhase(next) {
+      phase = next;
+      render();
+      if (phase === 'loading') startLoading();
+    }
+
+    function handleAllCheck(val) {
+      allChecked = val;
+      checked = {};
+      CONSENT_ITEMS.forEach(item => checked[item.id] = val);
+      render();
+    }
+
+    function handleSingleCheck(id, val) {
+      checked[id] = val;
+      allChecked = CONSENT_ITEMS.every(item => !!checked[item.id]);
+      render();
+    }
+
+    function handleAgree() {
+      const requiredAll = CONSENT_ITEMS.filter(i => i.required).every(i => !!checked[i.id]);
+      if (!requiredAll) {
+        handleAllCheck(true);
+        return;
+      }
+      setPhase('done');
+    }
+
+    function loadingScreen() {
+      const percent = ((loadingStep + 1) / loadingMessages.length) * 100;
+      return `
+        <section class="center-screen">
+          <div class="loading-brand">
+            <p class="brand-kicker">AI Social Agent</p>
+            <h1 class="brand-title-large">IN-Sider</h1>
+          </div>
+          <div class="progress"><div class="progress-bar" style="width:${percent}%"></div></div>
+          <p class="loading-msg">${loadingMessages[loadingStep]}</p>
+        </section>
+      `;
+    }
+
+    function declinedScreen() {
+      return `
+        <section class="center-screen">
+          <div class="icon-circle">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M5 5l8 8M13 5l-8 8" stroke="#333" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          <h2 class="inactive-title">서비스 이용 불가</h2>
+          <p class="inactive-text">개인정보 수집에 동의하지 않으셔서<br>IN-Sider를 이용하실 수 없습니다.</p>
+          <button class="outline-btn" onclick="setPhase('consent')">동의 화면으로 돌아가기</button>
+        </section>
+      `;
+    }
+
+    function doneScreen() {
+      return `
+        <section class="center-screen">
+          <div class="done-block">
+            <div class="icon-circle">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l4.5 4.5L16 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <p class="done-kicker">Welcome</p>
+            <h2 class="done-title">IN-Sider</h2>
+            <p class="done-text">에이전트가 활성화되었습니다.<br>당신의 소셜 네트워크를 최적화합니다.</p>
+          </div>
+          <div class="status-card">
+            <p class="cap">에이전트 상태</p>
+            <div class="status-line"><span class="dot"></span><span>수집 활성화됨</span></div>
+          </div>
+        </section>
+      `;
+    }
+
+    function consentScreen() {
+      const itemRows = CONSENT_ITEMS.map(item => `
+        <label class="item-row ${expandedItems[item.id] ? 'expanded' : ''}">
+          <span class="box-wrap">
+            <input class="native-check item-check" type="checkbox" data-id="${item.id}" ${checked[item.id] ? 'checked' : ''}>
+            <span class="fake-check item">${checkIconSmall()}</span>
+          </span>
+          <span class="item-body">
+            <span class="item-label">${item.label}</span>
+            <span class="item-detail">${item.detail}</span>
+            <button type="button" class="more-btn" data-more="${item.id}">${expandedItems[item.id] ? '접기' : '더보기'}</button>
+          </span>
+        </label>
+      `).join('');
+
+      return `
+        <section class="consent-screen">
+          <header class="header">
+            <p class="brand-kicker">AI Social Agent</p>
+            <h1 class="brand-title">IN-Sider</h1>
+            <p class="subtitle">서비스 이용을 위해 아래 약관을 확인하고 동의해주세요</p>
+          </header>
+          <div class="content">
+            <section class="panel">
+              <div class="panel-head">
+                <span class="panel-title">서비스 이용약관</span>
+                <span id="scrollHint" class="panel-hint" style="display:${termsScrolled ? 'none' : 'inline'}">스크롤하여 확인</span>
+              </div>
+              <div id="termsBox" class="terms-box"><p class="terms-text">${TERMS_FULL}</p></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <span class="panel-title">동의 항목</span>
+                <span class="panel-hint">필수 항목 미동의 시 서비스 이용 불가</span>
+              </div>
+              <label class="check-row">
+                <span class="box-wrap">
+                  <input id="allCheck" class="native-check" type="checkbox" ${allChecked ? 'checked' : ''}>
+                  <span class="fake-check all">${checkIconLarge()}</span>
+                </span>
+                <span class="all-label">모두 동의합니다</span>
+              </label>
+              <div class="items">${itemRows}</div>
+            </section>
+
+            <section class="notice">
+              <p>본 동의는 서비스 최초 이용 시 1회만 요청되며, 이후 계열사 간 데이터 통합 처리에도 적용됩니다. 수집된 데이터는 AI 분석 모델 고도화에 활용되며 비식별화 처리 후 영구 보존될 수 있습니다. 회원 탈퇴 시에도 파트너사에 제공된 데이터 및 비식별 모델 학습 데이터는 삭제 대상에서 제외될 수 있습니다. <a href="https://clink14.github.io/IN-Sider/">자세한 내용은 FAQ</a>에서 확인하실 수 있습니다.</p>
+            </section>
+
+            <button class="primary" id="agreeBtn">모두 동의하고 시작하기</button>
+            <button class="decline" id="declineBtn">동의하지 않음</button>
+            <div class="footer-links">
+              <a href="https://clink14.github.io/IN-Sider/">FAQ</a><span>·</span><a href="#" onclick="return false;">개인정보처리방침</a><span>·</span><a href="#" onclick="return false;">책임 및 탈퇴</a>
+            </div>
+          </div>
+
+          <div id="declineModal" class="modal-overlay">
+            <div class="modal">
+              <div class="handle"></div>
+              <h3>서비스를 이용할 수 없습니다</h3>
+              <p>IN-Sider의 핵심 기능은 위 개인정보 수집에 기반합니다.<br>동의하지 않으시면 서비스를 이용하실 수 없습니다.<br><br><span>인싸 지수 산출, 관계 분석, 실시간 코칭,<br>공간 스캔, 자율 행동 모드 등 모든 기능이<br>비활성화됩니다.</span></p>
+              <button class="primary" id="rethinkBtn">다시 생각해볼게요</button>
+              <button class="ghost" id="reallyDeclineBtn">그래도 동의하지 않겠습니다</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindConsentEvents() {
+      const termsBox = document.getElementById('termsBox');
+      if (termsBox) {
+        termsBox.addEventListener('scroll', () => {
+          if (termsBox.scrollTop + termsBox.clientHeight >= termsBox.scrollHeight - 10) {
+            termsScrolled = true;
+            const hint = document.getElementById('scrollHint');
+            if (hint) hint.style.display = 'none';
+          }
+        });
+      }
+
+      const all = document.getElementById('allCheck');
+      if (all) all.addEventListener('change', e => handleAllCheck(e.target.checked));
+
+      document.querySelectorAll('.item-check').forEach(input => {
+        input.addEventListener('change', e => handleSingleCheck(e.target.dataset.id, e.target.checked));
+      });
+
+      document.querySelectorAll('[data-more]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          const id = e.currentTarget.dataset.more;
+          expandedItems[id] = !expandedItems[id];
+          render();
+        });
+      });
+
+      document.getElementById('agreeBtn')?.addEventListener('click', handleAgree);
+      document.getElementById('declineBtn')?.addEventListener('click', () => document.getElementById('declineModal')?.classList.add('show'));
+      document.getElementById('rethinkBtn')?.addEventListener('click', () => {
+        document.getElementById('declineModal')?.classList.remove('show');
+        handleAllCheck(true);
+      });
+      document.getElementById('reallyDeclineBtn')?.addEventListener('click', () => setPhase('declined'));
+    }
+
+    function render() {
+      if (phase === 'loading') app.innerHTML = loadingScreen();
+      if (phase === 'consent') app.innerHTML = consentScreen();
+      if (phase === 'declined') app.innerHTML = declinedScreen();
+      if (phase === 'done') app.innerHTML = doneScreen();
+      if (phase === 'consent') bindConsentEvents();
+    }
+
+    function startLoading() {
+      loadingMessages.forEach((_, i) => setTimeout(() => { loadingStep = i; render(); }, i * 600));
+      setTimeout(() => setPhase('consent'), loadingMessages.length * 600 + 400);
+    }
+
+    render();
+    startLoading();
+  </script>
+</body>
+</html>
